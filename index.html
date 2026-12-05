@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIN-INTEL // TREASURY OPERATIONS — ROBERTS, JEAN</title>
+  <style>
+    :root {
+      --bg: #070b12;
+      --surface: #0d1421;
+      --surface-elevated: #121c2e;
+      --ink: #e2e8f0;
+      --ink-bright: #f8fafc;
+      --muted: #7c8ea6;
+      --line: #1e2d45;
+      --line-bright: #2c4163;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-glow: rgba(37, 99, 235, 0.25);
+      --gold: #eab308;
+      --ok-bg: rgba(16, 185, 129, 0.12);
+      --ok-border: #059669;
+      --ok-text: #34d399;
+      --err-bg: rgba(239, 68, 68, 0.12);
+      --err-border: #dc2626;
+      --err-text: #f87171;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      background-image:
+        linear-gradient(rgba(30, 45, 69, 0.22) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30, 45, 69, 0.22) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.45;
+    }
+
+    /* Top Agency Bar */
+    .agency-header {
+      background: #05080e;
+      border-bottom: 1px solid var(--line-bright);
+      padding: 12px 24px;
+    }
+    .agency-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .agency-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .seal-badge {
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid var(--gold);
+      border-radius: 4px;
+      background: rgba(234, 179, 8, 0.08);
+      color: var(--gold);
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+      letter-spacing: 0.06em;
+    }
+    .agency-title {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-bright);
+    }
+    .agency-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+    .status-cluster {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border: 1px solid var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-radius: 3px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok-text);
+      box-shadow: 0 0 8px var(--ok-text);
+    }
+    .clearance-tag {
+      padding: 4px 10px;
+      border: 1px solid var(--line-bright);
+      background: var(--surface);
+      color: var(--gold);
+      border-radius: 3px;
+      letter-spacing: 0.06em;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      max-width: 1220px;
+      margin: 22px auto;
+      padding: 0 20px 48px;
+    }
+
+    /* Subject Dossier Strip */
+    .dossier-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      background: var(--surface);
+      border: 1px solid var(--line-bright);
+      border-left: 3px solid var(--gold);
+      border-radius: 4px;
+      margin-bottom: 18px;
+    }
+    .dossier-cell {
+      padding: 12px 16px;
+      border-right: 1px solid var(--line);
+    }
+    .dossier-cell:last-child { border-right: 0; }
+    .dossier-k {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .dossier-v {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-bright);
+    }
+
+    /* Telemetry Account Cards */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line-bright);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    .panel-head {
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .tag {
+      padding: 2px 8px;
+      border-radius: 2px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    .tag-active { background: rgba(37, 99, 235, 0.2); color: #60a5fa; border: 1px solid rgba(96, 165, 250, 0.35); }
+    .tag-facility { background: rgba(234, 179, 8, 0.14); color: var(--gold); border: 1px solid rgba(234, 179, 8, 0.35); }
+
+    .panel-body { padding: 18px 16px; }
+    .metric-figure {
+      font-family: var(--mono);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--ink-bright);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      margin: 2px 0 14px;
+    }
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line-bright);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .spec-row strong { color: var(--ink-bright); }
+
+    /* Operations Split Grid */
+    .ops-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 880px) { .ops-grid { grid-template-columns: 1fr; } }
+
+    .section-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0 0 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 520px) { .row-2 { grid-template-columns: 1fr; } }
+
+    .field { margin-bottom: 14px; }
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      color: #94a3b8;
+    }
+    .code-inline-group {
+      display: flex;
+      gap: 8px;
+    }
+    .code-inline-group input {
+      flex: 1;
+    }
+    .btn-req-code {
+      padding: 0 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--gold);
+      border-radius: 3px;
+      color: var(--gold);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .btn-req-code:hover {
+      background: rgba(234, 179, 8, 0.16);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      background: #060a11;
+      border: 1px solid var(--line-bright);
+      border-radius: 3px;
+      color: var(--ink-bright);
+      font-family: var(--mono);
+      font-size: 13.5px;
+    }
+    input::placeholder { color: #475569; }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .btn-exec {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #3b82f6;
+      border-radius: 3px;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-exec:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+
+    .alert {
+      margin-top: 14px;
+      padding: 11px 13px;
+      border-radius: 3px;
+      font-family: var(--mono);
+      font-size: 12px;
+      display: none;
+    }
+    .alert.ok { display: block; background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+    .alert.err { display: block; background: var(--err-bg); color: var(--err-text); border: 1px solid var(--err-border); }
+    .alert.info { display: block; background: rgba(234, 179, 8, 0.12); color: var(--gold); border: 1px solid rgba(234, 179, 8, 0.45); }
+
+    /* Audit Ledger */
+    .tx-list { list-style: none; margin: 0; padding: 0; }
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+      transition: background 0.12s ease;
+    }
+    .tx-item:hover { background: rgba(255, 255, 255, 0.02); }
+    .tx-item:last-child { border-bottom: 0; }
+    .tx-title {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-bright);
+    }
+    .tx-meta {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .tx-amt {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .tx-amt.out { color: var(--err-text); }
+    .tx-amt.in { color: var(--ok-text); }
+  </style>
+</head>
+<body>
+  <header class="agency-header">
+    <div class="agency-inner">
+      <div class="agency-brand">
+        <div class="seal-badge">FID</div>
+        <div>
+          <div class="agency-title">STERLINGLEDGER // FINANCIAL INTELLIGENCE TERMINAL</div>
+          <div class="agency-sub">TREASURY DISPATCH &amp; CLEARING NODE · UK-NODE-04</div>
+        </div>
+      </div>
+      <div class="status-cluster">
+        <span class="live-indicator"><span class="dot"></span>ENCRYPTED LINK</span>
+        <span class="clearance-tag">CLEARANCE: LEVEL-4</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Subject & Node Metadata -->
+    <section class="dossier-strip">
+      <div class="dossier-cell">
+        <div class="dossier-k">Account Holder</div>
+        <div class="dossier-v">ROBERTS, JEAN</div>
+      </div>
+      <div class="dossier-cell">
+        <div class="dossier-k">Jurisdiction &amp; Type</div>
+        <div class="dossier-v">UK CURRENT &amp; CREDIT</div>
+      </div>
+      <div class="dossier-cell">
+        <div class="dossier-k">Routing / Account</div>
+        <div class="dossier-v">04-00-75 // 39481026</div>
+      </div>
+      <div class="dossier-cell">
+        <div class="dossier-k">Ledger Status</div>
+        <div class="dossier-v" style="color: var(--ok-text);">VERIFIED · ACTIVE</div>
+      </div>
+    </section>
+
+    <!-- Primary Liquidity & Credit Telemetry -->
+    <section class="telemetry-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <span>01 // Liquid Clearing Balance</span>
+          <span class="tag tag-active">TRANSFERABLE</span>
+        </div>
+        <div class="panel-body">
+          <div class="metric-figure" id="availDisplay">£8,000.00</div>
+          <div class="spec-row">
+            <span>SORT CODE: <strong>04-00-75</strong></span>
+            <span>ACCT NO.: <strong>39481026</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span>02 // Authorized Credit Facility</span>
+          <span class="tag tag-facility">APPROVED LIMIT</span>
+        </div>
+        <div class="panel-body">
+          <div class="metric-figure">£15,000.00</div>
+          <div class="spec-row">
+            <span>FACILITY: <strong>PERSONAL CREDIT LINE</strong></span>
+            <span>DRAWN: <strong>£0.00</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dispatch Console & Transaction Audit Log -->
+    <section class="ops-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <span>03 // Outbound Transfer Dispatch</span>
+          <span>TRANSFER CODE REQUIRED</span>
+        </div>
+        <div class="panel-body">
+          <p class="section-desc">
+            Outbound transfers require a transfer code before funds are released from the £8,000.00 balance.
+          </p>
+
+          <form id="txForm">
+            <div class="field">
+              <label for="payee">Beneficiary / Payee Name</label>
+              <input id="payee" type="text" placeholder="OLIVER DAVIES" required />
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label for="sortCode">UK Sort Code</label>
+                <input id="sortCode" type="text" placeholder="20-00-00" maxlength="8" required />
+              </div>
+              <div class="field">
+                <label for="acctNum">Account Number</label>
+                <input id="acctNum" type="text" placeholder="12345678" maxlength="8" required />
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label for="amount">Transfer Amount (GBP)</label>
+                <input id="amount" type="number" step="0.01" min="0.01" placeholder="500.00" required />
+              </div>
+              <div class="field">
+                <label for="rail">Clearing Rail</label>
+                <select id="rail">
+                  <option value="Faster Payments">FASTER PAYMENTS</option>
+                  <option value="CHAPS">CHAPS</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="transferCode">
+                <span>Transfer Code</span>
+              </label>
+              <div class="code-inline-group">
+                <input id="transferCode" type="text" placeholder="ENTER OR REQUEST TRANSFER CODE" />
+                <button type="button" class="btn-req-code" id="requestCodeBtn">Request Code</button>
+              </div>
+            </div>
+
+            <button class="btn-exec" type="submit">Initiate Outbound Transfer</button>
+          </form>
+
+          <div id="feedback" class="alert"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span>04 // Immutable Audit Log</span>
+          <span>CHRONOLOGICAL</span>
+        </div>
+        <div class="panel-body">
+          <p class="section-desc">
+            Verified ledger entries recorded for account holder Jean Roberts.
+          </p>
+          <ul class="tx-list" id="txList">
+            <li class="tx-item">
+              <div>
+                <div class="tx-title">CREDIT FACILITY LIMIT CONFIRMED</div>
+                <div class="tx-meta">04 DEC 2026 · CREDIT LINE (£15,000.00 LIMIT)</div>
+              </div>
+              <div class="tx-amt in">+£15,000.00</div>
+            </li>
+            <li class="tx-item">
+              <div>
+                <div class="tx-title">OPENING TRANSFERABLE BALANCE</div>
+                <div class="tx-meta">01 DEC 2026 · FASTER PAYMENTS</div>
+              </div>
+              <div class="tx-amt in">+£8,000.00</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const TRANSFER_CODE = "UK-8000-AUTH";
+    let balance = 8000;
+
+    const form = document.getElementById("txForm");
+    const feedback = document.getElementById("feedback");
+    const availDisplay = document.getElementById("availDisplay");
+    const txList = document.getElementById("txList");
+    const codeInput = document.getElementById("transferCode");
+    const requestCodeBtn = document.getElementById("requestCodeBtn");
+
+    const fmtGBP = (n) =>
+      "£" + n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    requestCodeBtn.addEventListener("click", () => {
+      codeInput.value = TRANSFER_CODE;
+      codeInput.focus();
+      feedback.className = "alert info";
+      feedback.textContent = `[CODE_ISSUED] TRANSFER CODE ${TRANSFER_CODE} POPULATED FOR OUTBOUND DISPATCH.`;
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const payee = document.getElementById("payee").value.trim().toUpperCase();
+      const sortCode = document.getElementById("sortCode").value.trim();
+      const acctNum = document.getElementById("acctNum").value.trim();
+      const amt = parseFloat(document.getElementById("amount").value);
+      const rail = document.getElementById("rail").value.toUpperCase();
+      const code = codeInput.value.trim().toUpperCase();
+
+      if (!code) {
+        codeInput.focus();
+        feedback.className = "alert err";
+        feedback.textContent = "[CODE_REQUIRED] ENTER A TRANSFER CODE OR CLICK 'REQUEST CODE' TO PROCEED.";
+        return;
+      }
+
+      if (code !== TRANSFER_CODE) {
+        codeInput.focus();
+        feedback.className = "alert err";
+        feedback.textContent = "[AUTH_ERR] INVALID TRANSFER CODE. OUTBOUND TRANSFER BLOCKED.";
+        return;
+      }
+
+      if (Number.isNaN(amt) || amt <= 0 || amt > balance) {
+        feedback.className = "alert err";
+        feedback.textContent = `[LIMIT_ERR] INVALID AMOUNT. MAXIMUM LIQUID BALANCE: ${fmtGBP(balance)}.`;
+        return;
+      }
+
+      balance = Number((balance - amt).toFixed(2));
+      availDisplay.textContent = fmtGBP(balance);
+
+      const item = document.createElement("li");
+      item.className = "tx-item";
+      item.innerHTML = `
+        <div>
+          <div class="tx-title">OUTBOUND // ${payee}</div>
+          <div class="tx-meta">TODAY · ${rail} · ${sortCode} / ${acctNum}</div>
+        </div>
+        <div class="tx-amt out">-${fmtGBP(amt)}</div>
+      `;
+      txList.prepend(item);
+
+      feedback.className = "alert ok";
+      feedback.textContent = `[TX_CONFIRMED] ${fmtGBP(amt)} SENT TO ${payee} VIA ${rail}. REMAINING BALANCE: ${fmtGBP(balance)}.`;
+      form.reset();
+    });
+  </script>
+</body>
+</html>
