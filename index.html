@@ -204,4 +204,593 @@
     .card-desc {
       margin: 0 0 18px;
       font-size: 13px;
-      color
+      color: var(--muted);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 540px) {
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--ink);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--ink);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--action);
+      box-shadow: 0 0 0 3px var(--focus);
+    }
+
+    input:disabled, select:disabled {
+      background: var(--surface-subtle);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    .field-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--action);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--action-hover);
+    }
+
+    .btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .btn--secondary {
+      background: var(--brand);
+    }
+
+    .btn--secondary:hover:not(:disabled) {
+      background: #173a66;
+    }
+
+    .notice {
+      margin-top: 14px;
+      padding: 11px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .notice.is-success {
+      display: block;
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      border: 1px solid var(--ok-line);
+    }
+
+    .notice.is-error {
+      display: block;
+      background: var(--err-bg);
+      color: var(--err-ink);
+      border: 1px solid var(--err-line);
+    }
+
+    .activity-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .activity-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .activity-item:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .activity-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .activity-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .activity-amount {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .activity-amount.is-debit {
+      color: #b91c1c;
+    }
+
+    .activity-amount.is-credit {
+      color: #047857;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">SL</span>
+        <span>SterlingLedger</span>
+      </div>
+      <div class="account-summary">
+        Account Holder: <strong>Jean Roberts</strong> &middot; GBP Current &amp; Credit
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="balances" aria-label="Account balances">
+      <article class="card">
+        <div class="card-header">
+          <span class="card-label">Available Balance</span>
+          <span class="badge">Transferable</span>
+        </div>
+        <div class="balance-value" id="availableBalance">&pound;8,000.00</div>
+        <div class="card-meta">
+          <span>Sort Code: <strong>04-00-75</strong></span>
+          <span>Account No.: <strong>39481026</strong></span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <span class="card-label">Credit Facility</span>
+          <span class="badge badge--credit" id="creditBadge">One-Time &pound;15,000</span>
+        </div>
+        <div class="balance-value" id="creditBalance">&pound;15,000.00</div>
+        <div class="card-meta">
+          <span>Facility: <strong>Personal Credit Line</strong></span>
+          <span id="creditStatus">Status: <strong>Available (1x)</strong></span>
+        </div>
+      </article>
+    </section>
+
+    <section class="workspace" aria-label="Transfers and activity">
+      <div class="stack">
+        <section class="card" aria-labelledby="standardTransferHeading">
+          <h2 id="standardTransferHeading">Standard Transfer</h2>
+          <p class="card-desc">Send funds from your available GBP balance via UK payment rails.</p>
+
+          <form id="standardTransferForm" novalidate>
+            <div class="field">
+              <label for="payeeName">Payee Name</label>
+              <input id="payeeName" name="payeeName" type="text" autocomplete="name" placeholder="Full name or business" required />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="sortCode">UK Sort Code</label>
+                <input
+                  id="sortCode"
+                  name="sortCode"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="00-00-00"
+                  maxlength="8"
+                  pattern="\d{2}-\d{2}-\d{2}"
+                  required
+                />
+                <div class="field-note">Format: XX-XX-XX</div>
+              </div>
+
+              <div class="field">
+                <label for="accountNumber">Account Number</label>
+                <input
+                  id="accountNumber"
+                  name="accountNumber"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="12345678"
+                  maxlength="8"
+                  pattern="\d{8}"
+                  required
+                />
+                <div class="field-note">8-digit UK account number</div>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="transferAmount">Amount (GBP)</label>
+                <input
+                  id="transferAmount"
+                  name="transferAmount"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  placeholder="0.00"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="paymentRail">Payment Rail</label>
+                <select id="paymentRail" name="paymentRail">
+                  <option value="Faster Payments">Faster Payments</option>
+                  <option value="CHAPS">CHAPS</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="authorizationCode">Authorization Code</label>
+              <input
+                id="authorizationCode"
+                name="authorizationCode"
+                type="password"
+                autocomplete="one-time-code"
+                placeholder="Enter authorization code"
+                required
+              />
+            </div>
+
+            <button class="btn" type="submit">Submit Transfer</button>
+          </form>
+
+          <div id="standardNotice" class="notice" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="card" aria-labelledby="creditTransferHeading">
+          <h2 id="creditTransferHeading">One-Time &pound;15,000.00 Credit Transfer</h2>
+          <p class="card-desc">Single-use facility drawdown. Once executed, the credit balance locks at &pound;0.00.</p>
+
+          <form id="creditTransferForm" novalidate>
+            <div class="field">
+              <label for="creditRecipient">Recipient Name</label>
+              <input
+                id="creditRecipient"
+                name="creditRecipient"
+                type="text"
+                autocomplete="name"
+                placeholder="Recipient full name"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="creditAuthCode">Authorization Code</label>
+              <input
+                id="creditAuthCode"
+                name="creditAuthCode"
+                type="password"
+                autocomplete="one-time-code"
+                placeholder="Enter credit authorization code"
+                required
+              />
+            </div>
+
+            <button class="btn btn--secondary" id="creditSubmitBtn" type="submit">
+              Execute &pound;15,000.00 Transfer
+            </button>
+          </form>
+
+          <div id="creditNotice" class="notice" role="status" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="activityHeading">
+        <h2 id="activityHeading">Recent Activity</h2>
+        <p class="card-desc">Account entries for Jean Roberts</p>
+        <ul class="activity-list" id="activityList">
+          <li class="activity-item">
+            <div>
+              <div class="activity-title">Credit Facility Limit Confirmed</div>
+              <div class="activity-meta">04 Dec 2026 &middot; One-Time Credit Line (&pound;15,000.00)</div>
+            </div>
+            <div class="activity-amount is-credit">&pound;15,000.00</div>
+          </li>
+          <li class="activity-item">
+            <div>
+              <div class="activity-title">Opening Transferable Balance</div>
+              <div class="activity-meta">01 Dec 2026 &middot; Faster Payments</div>
+            </div>
+            <div class="activity-amount is-credit">&pound;8,000.00</div>
+          </li>
+        </ul>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const INITIAL_BALANCE = 8000;
+      const CREDIT_LIMIT = 15000;
+      const CREDIT_LOCK_KEY = "sterling_ledger_credit_facility_used";
+      const SORT_CODE_PATTERN = /^\d{2}-\d{2}-\d{2}$/;
+      const ACCOUNT_NUMBER_PATTERN = /^\d{8}$/;
+
+      const CONFIG = {
+        standardTransferEndpoint: "/api/transfers/standard",
+        creditTransferEndpoint: "/api/transfers/credit-facility"
+      };
+
+      let availableBalance = INITIAL_BALANCE;
+      let creditFacilityUsed = readCreditLockState();
+
+      const els = {
+        availableBalance: document.getElementById("availableBalance"),
+        creditBalance: document.getElementById("creditBalance"),
+        creditBadge: document.getElementById("creditBadge"),
+        creditStatus: document.getElementById("creditStatus"),
+        creditSubmitBtn: document.getElementById("creditSubmitBtn"),
+        standardForm: document.getElementById("standardTransferForm"),
+        payeeName: document.getElementById("payeeName"),
+        sortCode: document.getElementById("sortCode"),
+        accountNumber: document.getElementById("accountNumber"),
+        transferAmount: document.getElementById("transferAmount"),
+        paymentRail: document.getElementById("paymentRail"),
+        authorizationCode: document.getElementById("authorizationCode"),
+        standardNotice: document.getElementById("standardNotice"),
+        creditForm: document.getElementById("creditTransferForm"),
+        creditRecipient: document.getElementById("creditRecipient"),
+        creditAuthCode: document.getElementById("creditAuthCode"),
+        creditNotice: document.getElementById("creditNotice"),
+        activityList: document.getElementById("activityList")
+      };
+
+      function readCreditLockState() {
+        try {
+          return localStorage.getItem(CREDIT_LOCK_KEY) === "true";
+        } catch {
+          return false;
+        }
+      }
+
+      function writeCreditLockState(locked) {
+        try {
+          localStorage.setItem(CREDIT_LOCK_KEY, String(locked));
+        } catch {
+          // Ignore storage errors in restricted browsing contexts.
+        }
+      }
+
+      function formatGBP(amount) {
+        return new Intl.NumberFormat("en-GB", {
+          style: "currency",
+          currency: "GBP",
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }).format(amount);
+      }
+
+      function formatCurrentDate() {
+        return new Intl.DateTimeFormat("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
+        }).format(new Date());
+      }
+
+      function setNotice(targetEl, type, message) {
+        targetEl.className = `notice is-${type}`;
+        targetEl.textContent = message;
+      }
+
+      function clearNotice(targetEl) {
+        targetEl.className = "notice";
+        targetEl.textContent = "";
+      }
+
+      function renderAvailableBalance() {
+        els.availableBalance.textContent = formatGBP(availableBalance);
+      }
+
+      function renderCreditFacility() {
+        if (creditFacilityUsed) {
+          els.creditBalance.textContent = formatGBP(0);
+          els.creditBadge.textContent = "One-Time Used";
+          els.creditBadge.className = "badge badge--locked";
+          els.creditStatus.innerHTML = "Status: <strong>Transferred (Locked)</strong>";
+          els.creditSubmitBtn.disabled = true;
+          els.creditSubmitBtn.textContent = `${formatGBP(CREDIT_LIMIT)} Transfer Completed`;
+          els.creditRecipient.disabled = true;
+          els.creditAuthCode.disabled = true;
+        } else {
+          els.creditBalance.textContent = formatGBP(CREDIT_LIMIT);
+          els.creditBadge.textContent = `One-Time ${formatGBP(CREDIT_LIMIT).replace(".00", "")}`;
+          els.creditBadge.className = "badge badge--credit";
+          els.creditStatus.innerHTML = "Status: <strong>Available (1x)</strong>";
+          els.creditSubmitBtn.disabled = false;
+          els.creditSubmitBtn.textContent = `Execute ${formatGBP(CREDIT_LIMIT)} Transfer`;
+          els.creditRecipient.disabled = false;
+          els.creditAuthCode.disabled = false;
+        }
+      }
+
+      function appendActivityEntry({ title, meta, amountText, direction }) {
+        const item = document.createElement("li");
+        item.className = "activity-item";
+
+        const details = document.createElement("div");
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "activity-title";
+        titleEl.textContent = title;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "activity-meta";
+        metaEl.textContent = meta;
+
+        const amountEl = document.createElement("div");
+        amountEl.className = `activity-amount is-${direction}`;
+        amountEl.textContent = amountText;
+
+        details.append(titleEl, metaEl);
+        item.append(details, amountEl);
+        els.activityList.prepend(item);
+      }
+
+      els.sortCode.addEventListener("input", () => {
+        const digits = els.sortCode.value.replace(/\D/g, "").slice(0, 6);
+        const parts = digits.match(/.{1,2}/g) || [];
+        els.sortCode.value = parts.join("-");
+      });
+
+      els.accountNumber.addEventListener("input", () => {
+        els.accountNumber.value = els.accountNumber.value.replace(/\D/g, "").slice(0, 8);
+      });
+
+      els.standardForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        clearNotice(els.standardNotice);
+
+        const payee = els.payeeName.value.trim();
+        const sortCode = els.sortCode.value.trim();
+        const accountNumber = els.accountNumber.value.trim();
+        const amount = Number.parseFloat(els.transferAmount.value);
+        const rail = els.paymentRail.value;
+        const authCode = els.authorizationCode.value.trim();
+
+        if (!payee) {
+          setNotice(els.standardNotice, "error", "Enter a valid payee name.");
+          return;
+        }
+        if (!SORT_CODE_PATTERN.test(sortCode)) {
+          setNotice(els.standardNotice, "error", "Enter a valid UK sort code in XX-XX-XX format.");
+          return;
+        }
+        if (!ACCOUNT_NUMBER_PATTERN.test(accountNumber)) {
+          setNotice(els.standardNotice, "error", "Enter a valid 8-digit UK account number.");
+          return;
+        }
+        if (!Number.isFinite(amount) || amount <= 0) {
+          setNotice(els.standardNotice, "error", "Enter a transfer amount greater than £0.00.");
+          return;
+        }
+        if (amount > availableBalance) {
+          setNotice(
+            els.standardNotice,
+            "error",
+            `Amount exceeds available balance of ${formatGBP(availableBalance)}.`
+          );
+          return;
+        }
+        if (!authCode) {
+          setNotice(els.standardNotice, "error", "Authorization code is required.");
+          return;
+        }
+
+        availableBalance = Number((availableBalance - amount).toFixed(2));
+        renderAvailableBalance();
+
+        appendActivityEntry({
+          title: `Transfer to ${payee}`,
+          meta: `${formatCurrentDate()} · ${rail} · ${sortCode} / ${accountNumber}`,
+          amountText: `-${formatGBP(amount)}`,
+          direction: "debit"
+        });
+
+        setNotice(
+          els.standardNotice,
+          "success",
+          `Transfer of ${formatGBP(amount)} to ${payee} recorded. Remaining balance: ${formatGBP(availableBalance)}.`
+        );
+        els.standardForm.reset();
+      });
+
+      els.creditForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        clearNotice(els.creditNotice);
+
+        if (creditFacilityUsed) {
+          setNotice(
+            els.creditNotice,
+            "error",
+            `This one-time ${formatGBP(CREDIT_LIMIT)} credit facility transfer has already been used.`
+          );
+          return;
+        }
+
+        const recipient = els.creditRecipient.value.trim();
+        const authCode = els.creditAuthCode.value.trim();
+
+        if (!recipient) {
+          setNotice(els.creditNotice, "error", "Enter a valid recipient name.");
+          return;
+        }
+        if (!authCode) {
+          setNotice(els.creditNotice, "error", "Authorization code is required.");
+          return;
+        }
+
+        creditFacilityUsed = true;
+        writeCreditLockState(true);
+        renderCreditFacility();
+
+        appendActivityEntry({
+          title: `One-Time Credit Transfer to ${recipient}`,
+          meta: `${formatCurrentDate()} · Credit Facility (Single-Use)`,
+          amountText: `-${formatGBP(CREDIT_LIMIT)}`,
+          direction: "debit"
+        });
+
+        setNotice(
+          els.creditNotice,
+          "success",
+          `Credit transfer of ${formatGBP(CREDIT_LIMIT)} to ${recipient} recorded. Credit facility balance is now ${formatGBP(0)}.`
+        );
+        els.creditForm.reset();
+      });
+
+      renderAvailableBalance();
+      renderCreditFacility();
+    })();
+  </script>
+</body>
+</html>
