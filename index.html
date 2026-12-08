@@ -469,6 +469,17 @@
             </div>
 
             <div class="field">
+              <label for="standardReference">Payment Reference</label>
+              <input
+                id="standardReference"
+                name="standardReference"
+                type="text"
+                maxlength="35"
+                placeholder="Optional reference (e.g., Invoice 104)"
+              />
+            </div>
+
+            <div class="field">
               <label for="authorizationCode">Authorization Code</label>
               <input
                 id="authorizationCode"
@@ -488,7 +499,7 @@
 
         <section class="card" aria-labelledby="creditTransferHeading">
           <h2 id="creditTransferHeading">One-Time &pound;15,000.00 Credit Transfer</h2>
-          <p class="card-desc">Single-use facility drawdown. Once executed, the credit balance locks at &pound;0.00.</p>
+          <p class="card-desc">Single-use &pound;15,000.00 facility drawdown. Once executed, the credit balance locks at &pound;0.00.</p>
 
           <form id="creditTransferForm" novalidate>
             <div class="field">
@@ -498,8 +509,74 @@
                 name="creditRecipient"
                 type="text"
                 autocomplete="name"
-                placeholder="Recipient full name"
+                placeholder="Full name or business"
                 required
+              />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="creditSortCode">UK Sort Code</label>
+                <input
+                  id="creditSortCode"
+                  name="creditSortCode"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="00-00-00"
+                  maxlength="8"
+                  pattern="\d{2}-\d{2}-\d{2}"
+                  required
+                />
+                <div class="field-note">Format: XX-XX-XX</div>
+              </div>
+
+              <div class="field">
+                <label for="creditAccountNumber">Account Number</label>
+                <input
+                  id="creditAccountNumber"
+                  name="creditAccountNumber"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="12345678"
+                  maxlength="8"
+                  pattern="\d{8}"
+                  required
+                />
+                <div class="field-note">8-digit UK account number</div>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="creditAmount">Amount (GBP)</label>
+                <input
+                  id="creditAmount"
+                  name="creditAmount"
+                  type="text"
+                  value="15,000.00"
+                  readonly
+                  aria-readonly="true"
+                />
+                <div class="field-note">Fixed single-use facility amount</div>
+              </div>
+
+              <div class="field">
+                <label for="creditPaymentRail">Payment Rail</label>
+                <select id="creditPaymentRail" name="creditPaymentRail">
+                  <option value="Faster Payments">Faster Payments</option>
+                  <option value="CHAPS">CHAPS</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="creditReference">Payment Reference</label>
+              <input
+                id="creditReference"
+                name="creditReference"
+                type="text"
+                maxlength="35"
+                placeholder="Optional reference (e.g., Facility Drawdown)"
               />
             </div>
 
@@ -575,10 +652,16 @@
         accountNumber: document.getElementById("accountNumber"),
         transferAmount: document.getElementById("transferAmount"),
         paymentRail: document.getElementById("paymentRail"),
+        standardReference: document.getElementById("standardReference"),
         authorizationCode: document.getElementById("authorizationCode"),
         standardNotice: document.getElementById("standardNotice"),
         creditForm: document.getElementById("creditTransferForm"),
         creditRecipient: document.getElementById("creditRecipient"),
+        creditSortCode: document.getElementById("creditSortCode"),
+        creditAccountNumber: document.getElementById("creditAccountNumber"),
+        creditAmount: document.getElementById("creditAmount"),
+        creditPaymentRail: document.getElementById("creditPaymentRail"),
+        creditReference: document.getElementById("creditReference"),
         creditAuthCode: document.getElementById("creditAuthCode"),
         creditNotice: document.getElementById("creditNotice"),
         activityList: document.getElementById("activityList")
@@ -607,6 +690,16 @@
           minimumFractionDigits: 2,
           maximumFractionDigits: 2
         }).format(amount);
+      }
+
+      function formatSortCode(rawValue) {
+        const digits = rawValue.replace(/\D/g, "").slice(0, 6);
+        const parts = digits.match(/.{1,2}/g) || [];
+        return parts.join("-");
+      }
+
+      function formatAccountNumber(rawValue) {
+        return rawValue.replace(/\D/g, "").slice(0, 8);
       }
 
       function formatCurrentDate() {
@@ -640,6 +733,10 @@
           els.creditSubmitBtn.disabled = true;
           els.creditSubmitBtn.textContent = `${formatGBP(CREDIT_LIMIT)} Transfer Completed`;
           els.creditRecipient.disabled = true;
+          els.creditSortCode.disabled = true;
+          els.creditAccountNumber.disabled = true;
+          els.creditPaymentRail.disabled = true;
+          els.creditReference.disabled = true;
           els.creditAuthCode.disabled = true;
         } else {
           els.creditBalance.textContent = formatGBP(CREDIT_LIMIT);
@@ -649,6 +746,10 @@
           els.creditSubmitBtn.disabled = false;
           els.creditSubmitBtn.textContent = `Execute ${formatGBP(CREDIT_LIMIT)} Transfer`;
           els.creditRecipient.disabled = false;
+          els.creditSortCode.disabled = false;
+          els.creditAccountNumber.disabled = false;
+          els.creditPaymentRail.disabled = false;
+          els.creditReference.disabled = false;
           els.creditAuthCode.disabled = false;
         }
       }
@@ -677,13 +778,19 @@
       }
 
       els.sortCode.addEventListener("input", () => {
-        const digits = els.sortCode.value.replace(/\D/g, "").slice(0, 6);
-        const parts = digits.match(/.{1,2}/g) || [];
-        els.sortCode.value = parts.join("-");
+        els.sortCode.value = formatSortCode(els.sortCode.value);
       });
 
       els.accountNumber.addEventListener("input", () => {
-        els.accountNumber.value = els.accountNumber.value.replace(/\D/g, "").slice(0, 8);
+        els.accountNumber.value = formatAccountNumber(els.accountNumber.value);
+      });
+
+      els.creditSortCode.addEventListener("input", () => {
+        els.creditSortCode.value = formatSortCode(els.creditSortCode.value);
+      });
+
+      els.creditAccountNumber.addEventListener("input", () => {
+        els.creditAccountNumber.value = formatAccountNumber(els.creditAccountNumber.value);
       });
 
       els.standardForm.addEventListener("submit", (event) => {
@@ -695,6 +802,7 @@
         const accountNumber = els.accountNumber.value.trim();
         const amount = Number.parseFloat(els.transferAmount.value);
         const rail = els.paymentRail.value;
+        const reference = els.standardReference.value.trim();
         const authCode = els.authorizationCode.value.trim();
 
         if (!payee) {
@@ -729,9 +837,10 @@
         availableBalance = Number((availableBalance - amount).toFixed(2));
         renderAvailableBalance();
 
+        const refPart = reference ? ` · Ref: ${reference}` : "";
         appendActivityEntry({
           title: `Transfer to ${payee}`,
-          meta: `${formatCurrentDate()} · ${rail} · ${sortCode} / ${accountNumber}`,
+          meta: `${formatCurrentDate()} · ${rail} · ${sortCode} / ${accountNumber}${refPart}`,
           amountText: `-${formatGBP(amount)}`,
           direction: "debit"
         });
@@ -758,10 +867,22 @@
         }
 
         const recipient = els.creditRecipient.value.trim();
+        const sortCode = els.creditSortCode.value.trim();
+        const accountNumber = els.creditAccountNumber.value.trim();
+        const rail = els.creditPaymentRail.value;
+        const reference = els.creditReference.value.trim();
         const authCode = els.creditAuthCode.value.trim();
 
         if (!recipient) {
           setNotice(els.creditNotice, "error", "Enter a valid recipient name.");
+          return;
+        }
+        if (!SORT_CODE_PATTERN.test(sortCode)) {
+          setNotice(els.creditNotice, "error", "Enter a valid UK sort code in XX-XX-XX format.");
+          return;
+        }
+        if (!ACCOUNT_NUMBER_PATTERN.test(accountNumber)) {
+          setNotice(els.creditNotice, "error", "Enter a valid 8-digit UK account number.");
           return;
         }
         if (!authCode) {
@@ -773,9 +894,10 @@
         writeCreditLockState(true);
         renderCreditFacility();
 
+        const refPart = reference ? ` · Ref: ${reference}` : "";
         appendActivityEntry({
           title: `One-Time Credit Transfer to ${recipient}`,
-          meta: `${formatCurrentDate()} · Credit Facility (Single-Use)`,
+          meta: `${formatCurrentDate()} · ${rail} · ${sortCode} / ${accountNumber}${refPart}`,
           amountText: `-${formatGBP(CREDIT_LIMIT)}`,
           direction: "debit"
         });
@@ -783,9 +905,10 @@
         setNotice(
           els.creditNotice,
           "success",
-          `Credit transfer of ${formatGBP(CREDIT_LIMIT)} to ${recipient} recorded. Credit facility balance is now ${formatGBP(0)}.`
+          `Credit transfer of ${formatGBP(CREDIT_LIMIT)} to ${recipient} (${sortCode} / ${accountNumber}) recorded. Credit facility balance is now ${formatGBP(0)}.`
         );
         els.creditForm.reset();
+        els.creditAmount.value = "15,000.00";
       });
 
       renderAvailableBalance();
